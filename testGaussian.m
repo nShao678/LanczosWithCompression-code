@@ -29,8 +29,8 @@ parfor iterSeed = 1:seedMax
     rng(iterSeed);
 
     x0 = randn(n,1);
-    [~,~,histLC{iterSeed}] = LC(@(x) A*x,x0,dMax,numeval,para);
-    [~,~,histKS{iterSeed}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);
+    [~,~,~,~,histLC{iterSeed}] = LC(@(x) A*x,x0,dMax,numeval,para);
+    [~,~,~,~,histKS{iterSeed}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);
 
 end
 
@@ -50,8 +50,8 @@ parfor iterSeed = 1:seedMax
     rng(iterSeed);
 
     x0 = randn(n,1);
-    [~,~,histLCs{iterSeed}] = LC(@(x) A*x,x0,dMax,numeval,para);
-    [~,~,histKSs{iterSeed}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);
+    [~,~,~,~,histLCs{iterSeed}] = LC(@(x) A*x,x0,dMax,numeval,para);
+    [~,~,~,~,histKSs{iterSeed}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);
 
 end
 

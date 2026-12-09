@@ -1,12 +1,71 @@
-function [u,matvec,hist] = LC(A,v,dMax,numeval,para)
-% dMax: The maximum allowed dimension of Krylov space.
-% numeval: The number of desired eigenvalues
-% lamCon: The stopping criteria is ritz value smaller than lamCon.
-% full reorthogonalization is applied
+function [u,lam,res,matvec,hist] = LC(A,v,dMax,numeval,para)
+%LC  Lanczos with compression for the smallest eigenvalues of a symmetric matrix.
+%
+%   [u,lam,res,matvec,hist] = LC(A,v,dMax,numeval)
+%   [u,lam,res,matvec,hist] = LC(A,v,dMax,numeval,para)
+%
+%   Computes approximate eigenvectors for the NUMEVAL smallest (algebraically)
+%   eigenvalues of a symmetric matrix A (Algorithm 2 in [1]). Requires the
+%   Rational Krylov Toolbox (rat_krylov) on the MATLAB path.
+%
+%   INPUTS
+%     A        Symmetric n-by-n matrix, given either as
+%                - a function handle that returns A*X, e.g.  A = @(x) M*x;
+%                  it must accept a block X (n-by-k) and return A*X (n-by-k);
+%                - or a numeric (dense or sparse) matrix, which is wrapped
+%                  internally as @(x) A*x.
+%     v        n-by-1 starting vector (normalized internally), e.g. randn(n,1).
+%     dMax     Maximum dimension of the Krylov basis kept in memory
+%              (memory cost ~ n*dMax). Must satisfy dMax > numeval + 3.
+%     numeval  Number of desired (smallest) eigenvalues.
+%     para     (optional) struct of options; missing fields take defaults:
+%       .matvecMax  Max number of matrix-vector products            [2000]
+%       .tolr       Stop when norm(R,'fro')/||A|| < tolr, where R is the
+%                   estimated residual of the Ritz pairs            [1e-7]
+%       .lamCon     Stop when the sum of the numeval Ritz values < lamCon.
+%                   Only used when .hist = 1                        [-inf]
+%       .orth       1: full reorthogonalization (recommended),
+%                   0: tridiagonal T with reorthogonalized vectors  [1]
+%       .tolra      Accuracy of the Zolotarev rational approximation
+%                   used for compression                            [1e-12]
+%       .hist       1: record Ritz values after every matvec (expensive).
+%                   NOTE: when .hist = 1, .tolr is disabled, so set
+%                   .lamCon or .matvecMax to stop the iteration     [0]
+%       .err        1: also record residual norms (implies .hist=1,
+%                   expensive)                                      [0]
+%       .checkRitz  1: record ||V'*A*V - T|| at every step (expensive) [0]
+%
+%   OUTPUTS
+%     u        n-by-numeval matrix of approximate eigenvectors (orthonormal
+%              columns), ordered as lam.
+%     lam      numeval-by-1 approximate eigenvalues (ascending Ritz values
+%              from a final Rayleigh-Ritz step on span(u)).
+%     res      numeval-by-1 residual norms res(i) = ||A*u(:,i) - lam(i)*u(:,i)||.
+%              The final Rayleigh-Ritz step costs numeval extra matvecs
+%              (not counted in matvec).
+%     matvec   Number of matrix-vector products performed.
+%     hist     Struct with fields
+%       .blksize  size of the compressed basis at each restart (always)
+%       .rho      numeval-by-matvec Ritz value history     (if .hist = 1)
+%       .errapp   2-by-matvec [true; estimated] residuals  (if .err  = 1)
+%       .errRitz  ||V'*A*V - T|| history                   (if .checkRitz = 1)
+%
+%   EXAMPLE
+%     n = 1000;  M = gallery('tridiag',n);           % sparse SPD matrix
+%     A = @(x) M*x;                                   % or simply A = M
+%     para.tolr = 1e-8;
+%     [u,lam,res] = LC(A, randn(n,1), 30, 5, para);
+%
+%   [1] A. A. Casulli, D. Kressner, N. Shao. Lanczos with compression for
+%       symmetric eigenvalue problems. arXiv:2602.20948.
 
 
 if nargin==4
     para = [];
+end
+if isnumeric(A)
+    M = A;
+    A = @(x) M*x;
 end
 if ~isfield(para,'matvecMax')
     para.matvecMax = 2000; % restarting cycle
@@ -150,6 +209,11 @@ for iter = 1:para.matvecMax
 
     if sum(rho(:,matvec))<para.lamCon || matvec>=para.matvecMax || norm(errF)/nA<para.tolr
         u = V(:,1:dMax-1)*Q(:,idx(1:numeval));
+        % Rayleigh-Ritz on span(u): eigenvalues and true residuals
+        Au = A(u);
+        [W,lam] = eig((u'*Au+Au'*u)/2,'vector');
+        u = u*W;  Au = Au*W;
+        res = vecnorm(Au - u.*lam')';
         if para.hist == 1
             hist.rho = rho(:,1:matvec);
             if para.err==1

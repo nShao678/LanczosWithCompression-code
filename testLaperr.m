@@ -23,7 +23,7 @@ para.err = 1;
 
 para.lamCon = lambda(1)*(1+tol);
 numeval = 1;
-[~,~,histLC1] = LC(@(x) A*x,x0,dMax,numeval,para);
+[~,~,~,~,histLC1] = LC(@(x) A*x,x0,dMax,numeval,para);
 rho1 = lanczos(@(x) A*x,x0,para.lamCon,numeval);
 
 idx = find(rho1>para.lamCon);
@@ -57,7 +57,7 @@ export_fig('fig/experr1.eps')
 numeval = 4;
 para.lamCon = sum(lambda(1:numeval))*(1+tol);
 
-[~,~,histLC2] = LC(@(x) A*x,x0,dMax,numeval,para);
+[~,~,~,~,histLC2] = LC(@(x) A*x,x0,dMax,numeval,para);
 rho2 = lanczos(@(x) A*x,x0,para.lamCon,numeval);
 idx = find(sum(rho2,1)>para.lamCon);
 figure

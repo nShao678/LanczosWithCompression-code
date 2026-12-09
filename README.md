@@ -8,6 +8,26 @@ Rational Krylov Toolbox (RKToolbox) is required, and can be downloaded at [http:
 
  
 
+## Usage
+
+```matlab
+n = 1000;  M = gallery('tridiag', n);   % symmetric test matrix
+A = @(x) M*x;      % A may be a function handle returning A*x (must accept blocks)
+                   % or a numeric matrix (A = M also works)
+v = randn(n,1);    % starting vector
+dMax = 30;         % max Krylov basis size kept in memory
+numeval = 5;       % number of smallest eigenvalues wanted
+
+para.tolr = 1e-8;  % optional settings; see `help LC` for all options
+[u, lam, res, matvec, hist] = LC(A, v, dMax, numeval, para);
+% u: eigenvectors, lam: eigenvalues, res(i) = norm(A*u(:,i) - lam(i)*u(:,i))
+
+```
+
+See `help LC` for the full list of options and outputs.
+
+## Reproducing the experiments
+
 To reproduce numerical results, run main.m.
 
 

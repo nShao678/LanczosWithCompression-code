@@ -28,7 +28,7 @@ for ii = 1:iiMax
     para.orth = 1;
     para.tolra = 10^(-ii);
 
-    [~,~,histLC{ii}] = LC(@(x) A*x,x0,dMax,numeval,para);
+    [~,~,~,~,histLC{ii}] = LC(@(x) A*x,x0,dMax,numeval,para);
     errSet{ii} = (sum(histLC{ii}.rho,1)-lambda)./lambda;
     toc
     ii
@@ -56,7 +56,7 @@ for ii = 1:iiMax
     para.orth = 1;
     para.tolra = 10^(-ii);
 
-    [~,~,histLC{ii}] = LC(@(x) A*x,x0,dMax,numeval,para);
+    [~,~,~,~,histLC{ii}] = LC(@(x) A*x,x0,dMax,numeval,para);
     errSet{ii} = (sum(histLC{ii}.rho,1)-lambda)./lambda;
     toc
     ii

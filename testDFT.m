@@ -35,7 +35,7 @@ for ii = 1:len
     para.orth = 1;
     dMin = ceil(dMax/2);
     para.u0 = u;
-    [uLC,matvec(1,ii),histLC{ii}] = LC(@(x) A*x,x0,dMax,numeval,para);
+    [uLC,~,~,matvec(1,ii),histLC{ii}] = LC(@(x) A*x,x0,dMax,numeval,para);
     histLC{ii}.rho(1:numeval,:) = histLC{ii}.rho(1:numeval,:)-lambda;
 
     [uKS,matvec(2,ii),histKS{ii}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);

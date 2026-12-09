@@ -24,10 +24,10 @@ rng(1);
     para.hist = 0;
     para.orth = 0;
     para.err = 0;
-    [~,~,hist0] = LC(@(x) A*x,x0,dMax,numeval,para);
+    [~,~,~,~,hist0] = LC(@(x) A*x,x0,dMax,numeval,para);
 
     para.orth = 1;
-    [~,~,hist1] = LC(@(x) A*x,x0,dMax,numeval,para);
+    [~,~,~,~,hist1] = LC(@(x) A*x,x0,dMax,numeval,para);
     clear A
     save('data_DFTerr')
 

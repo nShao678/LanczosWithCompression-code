@@ -20,13 +20,13 @@ para.matvecMax = iterMax;
 para.orth = 1;
 para.tolra = 1e-6;
 
-[~,~,histLC] = LC(@(x) A*x,x0,dMax,numeval,para);
+[~,~,~,~,histLC] = LC(@(x) A*x,x0,dMax,numeval,para);
 dSet = [1,2,4,8,16,25,30,35,40];
 iiMax = length(dSet);
 histKS = cell(1,iiMax);
 for ii = 1:iiMax
     dMin = dSet(ii)
-    [~,~,histKS{ii}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);
+    [~,~,~,~,histKS{ii}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);
 end
 
 

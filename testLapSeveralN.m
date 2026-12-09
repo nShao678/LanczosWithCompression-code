@@ -27,10 +27,10 @@ for ii = 1:iiMax
     para.orth = 1;
     para.tolra = 1e-6;
 
-    [~,~,histLC{ii}] = LC(@(x) A*x,x0,dMax,numeval,para);
+    [~,~,~,~,histLC{ii}] = LC(@(x) A*x,x0,dMax,numeval,para);
 
     dMin = ceil(dMax/2);
-    [~,~,histKS{ii}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);
+    [~,~,~,~,histKS{ii}] = lanczosTR(@(x) A*x,x0,dMax,numeval,dMin,para);
     histLan{ii} = lanczos(@(x) A*x,x0,para.lamCon);
     toc
     ii
